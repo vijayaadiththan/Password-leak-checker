@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO -->
+  <title>PassGuard — Password Leak Checker & Strength Analyzer</title>
+  <meta name="description" content="Check if your password has been exposed in a data breach. Analyze password strength, generate secure passwords, and get personalized security recommendations." />
+  <meta name="keywords" content="password leak checker, password strength, password generator, cybersecurity, SHA-256, data breach" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="PassGuard — Password Leak Checker" />
+  <meta property="og:description" content="Is your password safe? Check for data breaches, measure strength, and generate secure passwords." />
+  <meta property="og:type" content="website" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ══ HEADER ════════════════════════════════════════════════════════════ -->
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a href="#" class="logo" aria-label="PassGuard home">
+        <span class="logo-icon" aria-hidden="true">🔐</span>
+        <span class="logo-text">PassGuard</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="#checker" class="nav-link">Leak Checker</a>
+        <a href="#generator" class="nav-link">Generator</a>
+        <a href="/api/docs" class="nav-link" target="_blank" rel="noopener">API Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main role="main">
+
+    <!-- ══ HERO / CHECKER ══════════════════════════════════════════════════ -->
+    <section id="checker" class="hero-section" aria-labelledby="hero-heading">
+      <div class="container" style="max-width: 720px;">
+
+        <div class="hero-badge" aria-hidden="true">🛡️ SHA-256 Hashing &nbsp;·&nbsp; No Password Storage</div>
+
+        <h1 id="hero-heading" class="hero-title">
+          Is Your Password <span class="gradient-text">Safe?</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Enter your password to check for known data breaches, evaluate its strength,
+          and receive personalised security recommendations — all processed securely.
+        </p>
+
+        <!-- Password Input Card -->
+        <div class="input-card" role="region" aria-label="Password analysis form">
+
+          <!-- Error banner -->
+          <div id="errorBanner" class="error-banner" role="alert" aria-live="polite">
+            <span aria-hidden="true">⚠️</span>
+            <span id="errorMessage">An error occurred. Please try again.</span>
+          </div>
+
+          <!-- Input row -->
+          <div class="input-row">
+            <span class="input-prefix-icon" aria-hidden="true">🔒</span>
+            <input
+              type="password"
+              id="passwordInput"
+              name="password"
+              placeholder="Enter your password to analyse…"
+              maxlength="256"
+              autocomplete="current-password"
+              aria-label="Password to check"
+              spellcheck="false"
+              autocorrect="off"
+              autocapitalize="off"
+            />
+            <button
+              type="button"
+              id="toggleVisibility"
+              class="toggle-vis-btn"
+              aria-label="Show password"
+              title="Toggle password visibility"
+            >
+              <!-- Eye open (visible when password is hidden) -->
+              <svg id="iconEyeOpen" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                   stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <!-- Eye closed (visible when password is shown) -->
+              <svg id="iconEyeClosed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                   stroke-linejoin="round" aria-hidden="true" style="display:none;">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- CTA button -->
+          <button
+            type="button"
+            id="checkBtn"
+            class="check-btn"
+            aria-label="Check password security"
+          >
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-text">Check Password</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <p class="privacy-note" aria-hidden="true">
+            🔒 Your password is hashed server-side and never stored anywhere.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══ RESULTS SECTION ════════════════════════════════════════════════ -->
+    <section
+      id="resultsSection"
+      class="results-section hidden"
+      aria-labelledby="results-heading"
+      aria-live="polite"
+    >
+      <div class="container">
+
+        <h2 id="results-heading" class="section-title">Security Analysis</h2>
+        <p class="section-sub">Here's what we found about your password.</p>
+
+        <!-- Top 3 cards: Leak | Strength | Score -->
+        <div class="top-cards">
+
+          <!-- Leak Status -->
+          <div class="glass-card animate-in" id="leakCard" style="animation-delay:0.05s">
+            <div class="card-header">
+              <span class="card-icon" aria-hidden="true">🔍</span>
+              <span class="card-title">Leak Status</span>
+            </div>
+            <div class="leak-status-box" id="leakStatusBox" aria-live="polite">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Strength Meter -->
+          <div class="glass-card animate-in" id="strengthCard" style="animation-delay:0.10s">
+            <div class="card-header">
+              <span class="card-icon" aria-hidden="true">⚡</span>
+              <span class="card-title">Password Strength</span>
+            </div>
+            <div id="strengthLevelLabel" class="strength-level-label">—</div>
+            <div class="strength-bar-track" id="strengthBar" aria-label="Strength bar" role="meter" aria-valuemin="0" aria-valuemax="6">
+              <div class="strength-seg" id="seg0"></div>
+              <div class="strength-seg" id="seg1"></div>
+              <div class="strength-seg" id="seg2"></div>
+              <div class="strength-seg" id="seg3"></div>
+              <div class="strength-seg" id="seg4"></div>
+              <div class="strength-seg" id="seg5"></div>
+            </div>
+            <p class="strength-hint" id="strengthHint">6 criteria evaluated</p>
+          </div>
+
+          <!-- Security Score -->
+          <div class="glass-card animate-in" id="scoreCard" style="animation-delay:0.15s">
+            <div class="card-header">
+              <span class="card-icon" aria-hidden="true">📊</span>
+              <span class="card-title">Security Score</span>
+            </div>
+            <div class="score-ring-wrapper" role="meter" aria-label="Security score" aria-valuemin="0" aria-valuemax="100">
+              <svg class="score-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="score-ring-bg" cx="60" cy="60" r="55"/>
+                <circle class="score-ring-fill" id="scoreRingFill" cx="60" cy="60" r="55"/>
+              </svg>
+              <div class="score-number-overlay">
+                <span class="score-value" id="scoreValue">0</span>
+                <span class="score-max-label">/100</span>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /top-cards -->
+
+        <!-- Strength Criteria Checklist -->
+        <div class="glass-card animate-in" style="margin-bottom:16px; animation-delay:0.20s">
+          <div class="card-header">
+            <span class="card-icon" aria-hidden="true">✅</span>
+            <span class="card-title">Strength Criteria</span>
+          </div>
+          <div class="criteria-grid" id="criteriaGrid" role="list" aria-label="Password criteria">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Security Recommendations -->
+        <div class="glass-card animate-in" style="animation-delay:0.25s">
+          <div class="card-header">
+            <span class="card-icon" aria-hidden="true">💡</span>
+            <span class="card-title">Security Recommendations</span>
+          </div>
+          <ul class="recommendations-list" id="recommendationsList" aria-label="Security recommendations">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+
+      </div><!-- /container -->
+    </section>
+
+    <!-- ══ DIVIDER ════════════════════════════════════════════════════════ -->
+    <hr class="section-divider" aria-hidden="true" />
+
+    <!-- ══ PASSWORD GENERATOR ════════════════════════════════════════════ -->
+    <section id="generator" class="generator-section" aria-labelledby="gen-heading">
+      <div class="container" style="max-width: 720px;">
+
+        <h2 id="gen-heading" class="section-title">
+          Password <span class="gradient-text">Generator</span>
+        </h2>
+        <p class="section-sub">
+          Create cryptographically secure passwords using your system's CSPRNG.
+        </p>
+
+        <div class="glass-card gen-card">
+
+          <!-- Length selector -->
+          <div class="length-selector">
+            <span class="length-label">Length</span>
+            <div class="length-btns" role="group" aria-label="Password length options">
+              <button class="len-btn active" data-length="12" id="lenBtn12" aria-pressed="true">12</button>
+              <button class="len-btn"        data-length="16" id="lenBtn16" aria-pressed="false">16</button>
+              <button class="len-btn"        data-length="20" id="lenBtn20" aria-pressed="false">20</button>
+            </div>
+          </div>
+
+          <!-- Generate button -->
+          <button
+            type="button"
+            id="generateBtn"
+            class="generate-btn"
+            aria-label="Generate a new secure password"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                 stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"/>
+              <polyline points="1 20 1 14 7 14"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+            Generate Secure Password
+          </button>
+
+          <!-- Generated password display + copy -->
+          <div class="gen-output">
+            <span id="generatedPassword" class="placeholder" aria-live="polite" aria-label="Generated password">
+              Click Generate to create a password
+            </span>
+            <button
+              type="button"
+              id="copyBtn"
+              class="copy-btn"
+              aria-label="Copy generated password to clipboard"
+              disabled
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                   stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              Copy
+            </button>
+          </div>
+
+        </div><!-- /gen-card -->
+      </div><!-- /container -->
+    </section>
+
+  </main>
+
+  <!-- ══ FOOTER ══════════════════════════════════════════════════════════ -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <p>🔐 <strong>PassGuard</strong> — Passwords are hashed with SHA-256 and never stored.</p>
+      <p style="margin-top:6px;">
+        Built for educational purposes ·
+        <a href="/api/docs" target="_blank" rel="noopener">API Documentation</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true">✅ Password copied!</div>
+
+  <!-- Scripts -->
+  <!-- defer guarantees the HTML is fully parsed before script.js executes -->
+  <script src="script.js" defer></script>
+
+</body>
+</html>
